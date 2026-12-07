@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nisse's Token Hunt</title>
+<meta name="description" content="Guess where AI cuts 19 Danish and English words into tokens. A free Christmas game from the Nisse's Subtitle Advent Calendar.">
+<meta property="og:title" content="Nisse's Token Hunt">
+<meta property="og:description" content="Guess where AI cuts 19 Danish and English words into tokens. Christmas words and AI words.">
+<meta property="og:image" content="https://subtitletips.github.io/nisse-token-hunt/preview.jpg">
+<meta property="og:url" content="https://subtitletips.github.io/nisse-token-hunt/">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700;800&family=JetBrains+Mono:wght@500;700&display=swap">
+<style>
+/* VOICE: playful Danish Christmas, but the numbers are real and honest
+   IDEA: a paper-cutting table: you cut the word like a julehjerte strip, then the AI's scissors show where it really cuts
+   PICTURE: the word itself as big paper tiles, cut lines, then coloured token chips like a tokenizer playground
+   COLOUR and TYPE: white paper, Danish red field, ink; token chips in soft rotating tints; Rubik + JetBrains Mono for tokens
+   LAYOUT: red band with nisse + title, game card right under it, comparison and fact below, small print last */
+:root{color-scheme:light dark;
+ --bg:light-dark(#fbf7f2,#1a1214);--paper:light-dark(#ffffff,#261b1e);--ink:light-dark(#221416,#f6eee9);
+ --mut:light-dark(#6d5c5e,#c2b2b0);--red:#c8102e;--red2:light-dark(#a00c24,#e0324d);--gold:light-dark(#b87b00,#f2b84b);
+ --line:light-dark(#e8dcd6,#3c2d31);--ok:light-dark(#1f7a4d,#5fd39a);--bad:light-dark(#c8102e,#ff6b7f);
+ --t0:light-dark(#ffd9de,#5a2330);--t1:light-dark(#d6ecff,#1f3b55);--t2:light-dark(#fff0c2,#55441b);--t3:light-dark(#dff5e3,#21452d);--t4:light-dark(#eadcff,#3b2a57)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Rubik,system-ui,sans-serif;overflow-x:clip}
+button{font:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+header{background:var(--red);color:#fff;padding:22px max(5vw,16px) 70px;position:relative;overflow:hidden}
+header .in{max-width:860px;margin:0 auto;display:flex;gap:18px;align-items:center}
+header svg.nisse{flex:none;width:92px;height:104px}
+h1{font-size:clamp(32px,6vw,50px);line-height:1.05;margin:0;font-weight:800;text-wrap:balance}
+header p{margin:6px 0 0;max-width:52ch;opacity:.95}
+.snow{position:absolute;inset:0;pointer-events:none;opacity:.35}
+main{max-width:860px;margin:-48px auto 0;padding:0 max(3vw,12px) 40px;position:relative}
+.card{background:var(--paper);border-radius:18px;box-shadow:0 10px 30px rgb(0 0 0/.12);padding:clamp(16px,3.5vw,30px)}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;color:var(--mut);font-size:14px}
+.dots{display:flex;gap:6px}.dots i{width:10px;height:10px;border-radius:50%;background:var(--line)}.dots i.d{background:var(--red)}.dots i.c{background:var(--gold)}
+.score{font-weight:700;color:var(--ink);font-variant-numeric:tabular-nums}
+.mean{margin:16px 0 4px;color:var(--mut)}.mean b{color:var(--ink)}
+.word{display:flex;flex-wrap:wrap;justify-content:center;row-gap:38px;margin:34px 0 8px}
+.tile{position:relative;width:clamp(30px,7.4vw,52px);height:clamp(48px,10vw,68px);border:0;background:transparent;padding:0;margin:0 3px;
+ font:800 clamp(26px,6vw,42px)/1 Rubik,sans-serif;color:var(--ink)}
+.tile span{display:grid;place-items:center;height:100%;border-radius:10px;background:var(--bg);border:2px solid var(--line);transition:background .25s}
+.tile:hover span{border-color:var(--red2)}
+.tile::after{position:absolute;right:-5px;top:-8px;bottom:-8px;pointer-events:none}
+.tile::before{position:absolute;right:-12px;top:-28px;width:14px;text-align:center;font:700 16px/1 Rubik,sans-serif;pointer-events:none}
+.tile.cut::after{content:"";border-right:3px dashed var(--red2)}
+.tile.cut::before{content:"✂";color:var(--red2)}
+.tile:last-child{pointer-events:none}
+.done .tile{pointer-events:none}
+.tile.ok::after{content:"";border-right:3px solid var(--ok)}.tile.ok::before{content:"✓";color:var(--ok)}
+.tile.no::after{content:"";border-right:3px solid var(--bad);opacity:.6}.tile.no::before{content:"✗";color:var(--bad)}
+.tile.miss::after{content:"";border-right:3px dotted var(--gold)}
+.tile.miss::before{content:"✂";color:var(--gold)}
+.word.long .tile{width:clamp(23px,5vw,40px);height:clamp(40px,8vw,56px);font-size:clamp(19px,4.4vw,32px);margin:0 1px}
+.hint{text-align:center;color:var(--mut);font-size:14px;margin:4px 0 16px}
+.acts{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.btn{min-height:46px;padding:10px 22px;border-radius:999px;border:2px solid var(--red);background:var(--red);color:#fff;font-weight:700}
+.btn.ghost{background:transparent;color:var(--red2);border-color:var(--line)}
+.legend{display:flex;gap:16px;justify-content:center;flex-wrap:wrap;font-size:13px;color:var(--mut);margin:-4px 0 14px}
+.legend b.o{color:var(--ok)}.legend b.x{color:var(--bad)}.legend b.m{color:var(--gold)}
+.res{display:none;margin-top:6px}.done .res{display:block}.done .hint,.done #snip,.done #clear{display:none}
+.pts{text-align:center;font-weight:800;font-size:22px;margin:6px 0 14px}
+.cmp{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+.side{border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+.side h3{margin:0 0 8px;font-size:14px;font-weight:500;color:var(--mut);display:flex;justify-content:space-between;gap:8px}
+.side h3 b{font-size:18px;color:var(--ink);line-height:1.1}
+.chars{margin-top:8px;font-size:13px;color:var(--mut)}
+#pick{text-align:center}#pick h2{font-size:24px;margin:4px 0 6px}#pick p{margin:0 auto 18px;color:var(--mut);max-width:48ch}
+.packs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.pack{min-height:96px;border-radius:16px;border:2px solid var(--line);background:var(--bg);color:var(--ink);padding:12px;text-align:center}
+.pack:hover{border-color:var(--red2)}.pack b{display:block;font-size:18px}.pack span{font-size:14px;color:var(--mut)}
+.pack.hot{background:var(--red);border-color:var(--red);color:#fff}.pack.hot span{color:#fff;opacity:.9}
+#game{display:none}
+@media(max-width:600px){.packs{grid-template-columns:minmax(0,1fr)}.pack{min-height:64px}}
+.chips{display:flex;flex-wrap:wrap;gap:4px}
+.chip{font:700 15px/1 "JetBrains Mono",ui-monospace,monospace;padding:7px 6px;border-radius:6px;white-space:pre;color:var(--ink)}
+.c0,.tile .c0{background:var(--t0)}.c1,.tile .c1{background:var(--t1)}.c2,.tile .c2{background:var(--t2)}.c3,.tile .c3{background:var(--t3)}.c4,.tile .c4{background:var(--t4)}
+.fact{margin:14px 0 16px;padding:12px 14px;border-radius:12px;background:var(--bg);display:flex;gap:10px;align-items:flex-start}
+.fact svg{flex:none;width:34px;height:38px}
+#end{display:none;text-align:center}
+.big{font-size:clamp(40px,9vw,64px);font-weight:800;line-height:1;margin:10px 0 4px;font-variant-numeric:tabular-nums}
+.rank{font-size:22px;font-weight:700;color:var(--red2);margin-bottom:16px}
+.bars{max-width:520px;margin:0 auto 18px;text-align:left}
+.bar{display:grid;grid-template-columns:5.5em minmax(0,1fr) 3em;gap:10px;align-items:center;margin:8px 0;font-size:15px}
+.bar div{height:22px;border-radius:6px;background:var(--line)}.bar div i{display:block;height:100%;border-radius:6px;background:var(--red);width:0;transition:width 1s}
+.bar.en div i{background:var(--gold)}.bar span:last-child{text-align:right;font-weight:700;font-variant-numeric:tabular-nums}
+.verdict{max-width:46ch;margin:0 auto 18px}
+#copied{display:block;min-height:1.4em;font-size:14px;color:var(--ok);margin-top:8px}
+.lab{margin-top:22px}
+.lab h2{font-size:22px;margin:0 0 4px}
+.lab p{margin:0 0 12px;color:var(--mut)}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+.row input{flex:1 1 220px;font:16px Rubik,sans-serif;min-height:46px;padding:8px 14px;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--ink)}
+#labout{margin-top:12px;min-height:2em}
+#labout .n{font-weight:700;margin-bottom:6px}
+small.fine{display:block;max-width:860px;margin:22px auto 0;color:var(--mut);font-size:13px}
+@media(max-width:600px){header{padding-bottom:64px}header svg.nisse{width:64px;height:72px}.cmp{grid-template-columns:minmax(0,1fr)}.tile{margin:0 2px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header>
+ <svg class="snow" viewBox="0 0 400 120" preserveAspectRatio="none" aria-hidden="true"><g fill="#fff"><circle cx="20" cy="20" r="2"/><circle cx="80" cy="70" r="1.6"/><circle cx="140" cy="30" r="2.2"/><circle cx="210" cy="90" r="1.5"/><circle cx="260" cy="18" r="2"/><circle cx="320" cy="60" r="1.8"/><circle cx="380" cy="100" r="2.2"/><circle cx="360" cy="24" r="1.4"/><circle cx="110" cy="105" r="1.8"/></g></svg>
+ <div class="in">
+  <svg class="nisse" viewBox="0 0 92 104" aria-hidden="true">
+   <path d="M18 52 Q30 4 70 10 Q60 22 64 52 Z" fill="#8f0a1f"/><circle cx="72" cy="11" r="7" fill="#fff"/>
+   <rect x="14" y="48" width="56" height="10" rx="5" fill="#fff"/>
+   <circle cx="42" cy="66" r="13" fill="#f4c7a8"/><circle cx="37" cy="64" r="1.8" fill="#221416"/><circle cx="48" cy="64" r="1.8" fill="#221416"/>
+   <circle cx="42" cy="70" r="3.4" fill="#e78b84"/>
+   <path d="M26 70 Q28 100 42 101 Q56 100 58 70 Q50 80 42 78 Q34 80 26 70Z" fill="#fff"/>
+   <g transform="translate(66 74) rotate(-25)"><circle cx="-4" cy="10" r="5" fill="none" stroke="#ffd166" stroke-width="3"/><circle cx="6" cy="10" r="5" fill="none" stroke="#ffd166" stroke-width="3"/><path d="M-2 6 L10 -14 M4 6 L-6 -14" stroke="#e9ecef" stroke-width="3.4" stroke-linecap="round"/></g>
+  </svg>
+  <div><h1>The Nisse's Token Hunt</h1><p>AI models don't read words. They read tokens. Where does an AI cut Danish Christmas words, and the AI words everyone is talking about? Guess the cuts, then see the real ones.</p></div>
+ </div>
+</header>
+<main>
+ <section class="card" id="pick">
+  <h2>Pick your word pack</h2>
+  <p>Subtitlers count characters. AI counts tokens. Both have a budget, and long Danish words eat it fast.</p>
+  <div class="packs">
+   <button class="pack" data-p="jul"><b>Christmas words</b><span>9 words · nisse to boss</span></button>
+   <button class="pack" data-p="ai"><b>AI words</b><span>10 words · prompt to boss</span></button>
+   <button class="pack hot" data-p="mix"><b>Christmas + AI</b><span>All 19 words</span></button>
+  </div>
+ </section>
+ <section class="card" id="game">
+  <div class="top"><div class="dots" id="dots"></div><div>Score <span class="score" id="score">0</span></div></div>
+  <div class="mean" id="mean"></div>
+  <div class="word" id="word"></div>
+  <div class="hint">Tap a letter to put a cut after it. Tap again to remove it.</div>
+  <div class="acts"><button class="btn ghost" id="clear">Clear cuts</button><button class="btn" id="snip">✂ Snip! Show the AI's cuts</button></div>
+  <div class="res">
+   <div class="legend"><span><b class="o">✓</b> you found it</span><span><b class="x">✗</b> no cut there</span><span><b class="m">✂</b> AI cut you missed</span></div>
+   <div class="pts" id="pts"></div>
+   <div class="cmp">
+    <div class="side"><h3><span>Danish</span><b id="dan"></b></h3><div class="chips" id="dac"></div><div class="chars" id="dach"></div></div>
+    <div class="side"><h3><span>English</span><b id="enn"></b></h3><div class="chips" id="enc"></div><div class="chars" id="ench"></div></div>
+   </div>
+   <div class="fact"><svg viewBox="0 0 34 38" aria-hidden="true"><path d="M5 20 Q10 0 30 3 Q24 9 26 20Z" fill="#c8102e"/><circle cx="16" cy="25" r="7" fill="#f4c7a8"/><path d="M8 26 Q9 37 16 37 Q23 37 24 26 Q20 31 16 30 Q12 31 8 26Z" fill="#fff" stroke="#e8dcd6"/></svg><div id="fact"></div></div>
+   <div class="acts"><button class="btn" id="next">Next word →</button></div>
+  </div>
+ </section>
+ <section class="card" id="end">
+  <div>Your score</div>
+  <div class="big" id="final"></div>
+  <div class="rank" id="rank"></div>
+  <div class="bars">
+   <div class="bar"><span>Danish</span><div><i id="bda"></i></div><span id="nda"></span></div>
+   <div class="bar en"><span>English</span><div><i id="ben"></i></div><span id="nen"></span></div>
+  </div>
+  <p class="verdict" id="verdict"></p>
+  <div class="acts"><button class="btn" id="copy">Copy my result</button><button class="btn ghost" id="again">Play again</button></div>
+  <span id="copied" aria-live="polite"></span>
+ </section>
+ <section class="card lab">
+  <h2>Try your own word</h2>
+  <p>Type any word or sentence and see how the same tokenizer cuts it. Your name? Your favourite cake?</p>
+  <form class="row" id="labf"><input id="labin" placeholder="e.g. brunkager or juleaftensdag" autocomplete="off" aria-label="Word to tokenize"><button class="btn">Cut it</button></form>
+  <div id="labout" aria-live="polite"></div>
+ </section>
+ <small class="fine">Token cuts come from o200k_base, the open tokenizer behind OpenAI's GPT-4o, via the gpt-tokenizer library. Other models, Claude included, use their own tokenizers and cut differently, but compound languages like Danish usually cost more tokens than English. More tokens means more cost and less room in the context window.</small>
+</main>
+<script>
+{
+const J=[
+{da:"nisse",en:"Christmas elf",t:["nisse"],e:["Christmas"," elf"],f:"One token! The AI has seen enough nisser to keep this one whole. The English version takes two."},
+{da:"hygge",en:"cosiness",t:["h","yg","ge"],e:["cos","iness"],f:"Hygge has been in the Oxford English Dictionary since 2017. The AI still cuts it in three."},
+{da:"julehjerte",en:"Christmas heart",t:["j","ule","h","jer","te"],e:["Christmas"," heart"],f:"Alone, jul is one token. Glued into a compound, it falls apart: j + ule."},
+{da:"gløgg",en:"mulled wine",t:["gl","ø","gg"],e:["mul","led"," wine"],f:"A tie with English, three each. But look at ø: it gets a token all to itself."},
+{da:"mandelgave",en:"almond prize",t:["mand","el","gave"],e:["alm","ond"," prize"],f:"Read the pieces literally: mand (man) + el + gave (gift). The almond is gone."},
+{da:"æbleskiver",en:"pancake balls",t:["æ","bles","k","iver"],e:["p","anc","ake"," balls"],f:"Æble (apple) is torn apart and æ stands alone. English needs four too, so pancakes confuse it as well."},
+{da:"risalamande",en:"rice pudding",t:["ris","alam","ande"],e:["rice"," pudding"],f:"The name comes from French riz à l'amande. The AI keeps ris (rice) and chops the almond into alam + ande."},
+{da:"juletræsfod",en:"Christmas tree stand",t:["j","ule","tr","æ","sf","od"],e:["Christmas"," tree"," stand"],f:"Danish glues jul + træ + s + fod into one word. Six tokens. English keeps its spaces and pays three."},
+{da:"julehjerteflettemønster",en:"Christmas heart weaving pattern",t:["j","ule","h","jer","te","f","lett","em","øn","ster"],e:["Christmas"," heart"," weaving"," pattern"],f:"Boss word! Perfectly legal Danish, even if no dictionary lists it. Ten tokens against four in English.",b:1}];
+const A=[
+{da:"prompt",en:"prompt",t:["prompt"],e:["prompt"],f:"A prompt is what you type to the AI: your question or instruction. Danish borrowed the word whole, and so did the tokenizer. One token."},
+{da:"kunstig",en:"artificial",t:["kun","stig"],e:["art","ificial"],f:"Kunstig intelligens is Danish for artificial intelligence. The AI reads kunstig as kun + stig: \"only\" + \"rise\"."},
+{da:"tegn",en:"characters",t:["te","gn"],e:["characters"],f:"Subtitlers count tegn (characters): max 42 per line. The AI counts tokens instead, and cuts our favourite word in two."},
+{da:"ChatGPT",en:"ChatGPT",t:["Chat","GPT"],e:["Chat","GPT"],f:"Danes often google \"hvilken AI er bedst\". In tokens: ChatGPT is Chat + GPT, Gemini is Gem + ini, and Claude is one single token."},
+{da:"tokenisering",en:"tokenization",t:["token","isering"],e:["token","ization"],f:"Tokenization is the cutting itself: text becomes tokens before the AI reads it. Even this word gets cut, in both languages."},
+{da:"sprogmodel",en:"language model",t:["s","prog","model"],e:["language"," model"],f:"A language model (LLM, large language model) is the engine behind ChatGPT, Claude and Gemini. It can't keep sprog (language) whole: s + prog."},
+{da:"AI-genereret",en:"AI-generated",t:["AI","-gener","eret"],e:["AI","-generated"],f:"AI-generated means made by AI, not by a person. Under the EU AI Act, deepfakes must be labelled as AI-made."},
+{da:"superintelligens",en:"superintelligence",t:["super","int","ellig","ens"],e:["super","int","elligence"],f:"Superintelligence means AI that is smarter than humans at almost everything. It doesn't exist yet, but several AI labs say they are aiming for it."},
+{da:"kontekstvindue",en:"context window",t:["k","onte","k","stv","ind","ue"],e:["context"," window"],f:"The context window is how much text an AI can keep in mind at once, counted in tokens. Six tokens in Danish, two in English: Danish fills it faster."},
+{da:"tegnbegrænsning",en:"character limit",t:["te","gn","begr","æ","ns","ning"],e:["character"," limit"],f:"Boss word! Every subtitler knows the tegnbegrænsning, the character limit. The AI needs six tokens for it. English needs two.",b:1}];
+J.forEach(r=>r.k="Christmas word");A.forEach(r=>r.k="AI word");
+const PACKS={jul:{name:"Christmas words",r:J},ai:{name:"AI words",r:A},mix:{name:"Christmas + AI",r:[...J.slice(0,8).flatMap((r,i)=>[r,A[i]]),A[8],J[8],A[9]]}};
+let R=J,MAX=0,pack="jul";
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const cutsOf=t=>{const s=new Set();let p=0;for(let i=0;i<t.length-1;i++){p+=[...t[i]].length;s.add(p-1)}return s};
+let n=0,score=0,mine=new Set(),dA=0,eA=0;
+const chips=t=>t.map((x,i)=>`<span class="chip c${i%5}">${esc(x)}</span>`).join("");
+function dots(){$("dots").innerHTML=R.map((_,i)=>`<i class="${i<n?"d":i==n?"c":""}"></i>`).join("")}
+function show(){
+ const r=R[n];mine=new Set();$("game").classList.remove("done");dots();
+ $("mean").innerHTML=`${pack=="mix"?r.k:"Word"} ${n+1} of ${R.length}${r.b?" · <b>boss word</b>":""} · ${r.en==r.da?"<b>same word in English</b>":`means <b>${esc(r.en)}</b>`}`;
+ $("word").classList.toggle("long",[...r.da].length>12);$("word").innerHTML=[...r.da].map((c,i)=>`<button class="tile" data-i="${i}" aria-label="Cut after ${esc(c)}" aria-pressed="false"><span>${esc(c)}</span></button>`).join("");
+ $("score").textContent=score;
+}
+$("word").addEventListener("click",e=>{const b=e.target.closest(".tile");if(!b||$("game").classList.contains("done"))return;
+ const i=+b.dataset.i;if(i==[...R[n].da].length-1)return;
+ mine.has(i)?mine.delete(i):mine.add(i);b.classList.toggle("cut",mine.has(i));b.setAttribute("aria-pressed",mine.has(i))});
+$("clear").onclick=()=>{mine.clear();document.querySelectorAll(".tile").forEach(b=>{b.classList.remove("cut");b.setAttribute("aria-pressed","false")})};
+$("snip").onclick=()=>{
+ const r=R[n],ai=cutsOf(r.t);let ok=0,bad=0;
+ const tiles=[...document.querySelectorAll(".tile")];
+ let ti=0,used=0;
+ tiles.forEach((b,i)=>{b.classList.remove("cut");
+  if(mine.has(i)&&ai.has(i)){b.classList.add("ok");ok++}else if(mine.has(i)){b.classList.add("no");bad++}else if(ai.has(i))b.classList.add("miss");
+  b.querySelector("span").className="c"+(ti%5);if(++used==[...r.t[ti]].length){ti++;used=0}});
+ const exact=ok==ai.size&&bad==0;let p=Math.max(0,ok*10-bad*5)+(exact?10:0);score+=p;dA+=r.t.length;eA+=r.e.length;
+ $("pts").textContent=exact?`Perfect cut! +${p}`:`+${p} points · ${ok} of ${ai.size} cut${ai.size==1?"":"s"} found`;
+ const tk=x=>`${x.length} token${x.length==1?"":"s"}`,ch=s=>`${[...s].length} characters`;
+ $("dan").textContent=tk(r.t);$("enn").textContent=tk(r.e);$("dach").textContent=ch(r.da);$("ench").textContent=ch(r.en);$("dac").innerHTML=chips(r.t);$("enc").innerHTML=chips(r.e);
+ $("fact").textContent=r.f;$("score").textContent=score;$("next").textContent=n==R.length-1?"See my score →":"Next word →";
+ $("game").classList.add("done");$("next").focus();
+};
+$("next").onclick=()=>{n++;if(n<R.length){show();$("game").scrollIntoView({behavior:"smooth",block:"start"})}else end()};
+function end(){
+ $("game").style.display="none";$("end").style.display="block";
+ const pc=score/MAX;$("final").textContent=`${score} / ${MAX}`;
+ $("rank").textContent=pc>=.9?"You think in tokens":pc>=.7?"Chief tokenizer elf":pc>=.4?"Token nisse":"Token apprentice";
+ $("nda").textContent=dA;$("nen").textContent=eA;
+ requestAnimationFrame(()=>{$("bda").style.width="100%";$("ben").style.width=(eA/dA*100)+"%"});
+ const x=(dA/eA).toFixed(1);
+ $("verdict").textContent=`In this game, Danish cost ${x}× the tokens of English: ${dA} against ${eA}. The machine chops Danish into crumbs. Human translators keep it whole.`;
+ try{const b=+localStorage.getItem("tokenhunt-best")||0;if(score>b)localStorage.setItem("tokenhunt-best",score)}catch(e){}
+ $("end").scrollIntoView({behavior:"smooth",block:"start"});
+}
+$("copy").onclick=async()=>{const t=`I scored ${score}/${MAX} in the Nisse's Token Hunt, ${PACKS[pack].name} (${$("rank").textContent}). Danish words cost ${(dA/eA).toFixed(1)}× the tokens of English. Can you beat me?`;
+ try{await navigator.clipboard.writeText(t);$("copied").textContent="Copied! Paste it in the comments."}catch(e){$("copied").textContent=t}};
+function start(p){pack=p;R=PACKS[p].r;MAX=R.reduce((a,r)=>a+cutsOf(r.t).size*10+10,0);n=0;score=0;dA=0;eA=0;
+ $("pick").style.display="none";$("end").style.display="none";$("game").style.display="block";show();$("game").scrollIntoView({behavior:"smooth",block:"start"})}
+document.querySelectorAll(".pack").forEach(b=>b.onclick=()=>start(b.dataset.p));
+$("again").onclick=()=>{$("end").style.display="none";$("pick").style.display="block";$("pick").scrollIntoView({behavior:"smooth",block:"start"})};
+let tk=null,loading=null;
+function loadTok(){if(tk)return Promise.resolve(tk);if(loading)return loading;
+ loading=new Promise((ok,no)=>{const s=document.createElement("script");s.src="https://cdn.jsdelivr.net/npm/gpt-tokenizer@2.9.0/dist/o200k_base.js";
+  s.onload=()=>{tk=window.GPTTokenizer_o200k_base;tk?ok(tk):no()};s.onerror=()=>{loading=null;no()};document.head.appendChild(s)});return loading}
+$("labf").addEventListener("submit",async e=>{e.preventDefault();const v=$("labin").value.trim().slice(0,300);if(!v)return;
+ const o=$("labout");o.textContent="Loading the tokenizer (about 2 MB, only the first time)…";
+ try{const T=await loadTok();const ids=T.encode(v);const parts=ids.map(id=>T.decode([id]));
+  o.innerHTML=`<div class="n">${ids.length} token${ids.length==1?"":"s"}</div><div class="chips">${chips(parts)}</div>`}
+ catch(err){o.textContent="The tokenizer could not load. Check your connection and try again."}});
+}
+</script>
+</body>
+</html>
